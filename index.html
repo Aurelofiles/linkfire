@@ -68,6 +68,9 @@ details.add summary{cursor:pointer;font-weight:600;list-style:none}details.add s
 .rl,.gd ol{padding-left:20px;margin:8px 0 12px}.rl li,.gd li{margin:6px 0}
 .bn{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:13px}.bn small{display:block;color:var(--muted);overflow-wrap:anywhere}
 .fld2{margin-top:8px}.ftr{display:flex;gap:8px;justify-content:center;margin-top:18px}
+.lgl{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;margin:14px 0 0;padding:0;list-style:none;font-size:13px}.lgl a{color:var(--muted)}.lgl a:hover{color:var(--accent)}
+#ckb{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--accent);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:center;font-size:14px;color:var(--text)}
+#ckb[hidden]{display:none}#ckb p{margin:0;max-width:60ch}#ckb a{color:var(--accent)}#ckb button{padding:9px 18px}
 </style>
 </head>
 <body>
@@ -90,6 +93,7 @@ details.add summary{cursor:pointer;font-weight:600;list-style:none}details.add s
  <div class="bar" id="count"></div>
  <div id="list"><div class="empty"><b>⏳</b></div></div>
  <div class="ftr"><button class="mini ghost" data-x="rules" data-i="rules"></button><button class="mini ghost" data-x="help" data-i="help"></button></div>
+ <ul class="lgl"><li><a href="legal.html#privacidade">Privacidade</a></li><li><a href="legal.html#termos">Termos de uso</a></li><li><a href="legal.html#cookies">Cookies</a></li><li><a href="legal.html#direitos-autorais">Direitos autorais</a></li></ul>
 </main>
 <div class="ov" id="ov"><div class="sheet">
  <h2><span data-i="set"></span><button class="sq" id="x" style="width:38px;height:38px;font-size:16px">✕</button></h2>
@@ -105,6 +109,7 @@ details.add summary{cursor:pointer;font-weight:600;list-style:none}details.add s
 </div></div>
 <div class="ov" id="ov2"><div class="sheet" id="sh2"></div></div>
 <div class="toast" id="toast"></div>
+<div id="ckb" role="region" aria-label="Aviso de cookies" hidden><p>Usamos apenas cookies e armazenamento essenciais (login, idioma e tema). Sem publicidade nem rastreamento. <a href="legal.html#cookies">Saiba mais</a> · <a href="legal.html#privacidade">Privacidade</a></p><button type="button" id="ckok">Entendi</button></div>
 <script type="module">
 import { firebaseConfig } from './config.js';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
@@ -455,6 +460,11 @@ if(firebaseConfig.apiKey&&firebaseConfig.apiKey!=='COLE_AQUI'){
 }
 avatar();render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+<script>
+(function(){var ok=false;try{ok=localStorage.getItem('au-ck')==='1'}catch(e){}
+var b=document.getElementById('ckb');if(!ok)b.hidden=false;
+document.getElementById('ckok').onclick=function(){try{localStorage.setItem('au-ck','1')}catch(e){}b.hidden=true}})();
 </script>
 </body>
 </html>
