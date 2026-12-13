@@ -70,6 +70,11 @@ details.add summary{cursor:pointer;font-weight:600;list-style:none}details.add s
 .fld2{margin-top:8px}.ftr{display:flex;gap:8px;justify-content:center;margin-top:18px}
 .lgl{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;margin:14px 0 0;padding:0;list-style:none;font-size:13px}.lgl a{color:var(--muted)}.lgl a:hover{color:var(--accent)}
 #ckb{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--accent);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:center;font-size:14px;color:var(--text)}
+.vtag{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;margin-left:5px;font-size:10px;font-weight:800;color:#fff;vertical-align:middle;background:#1d9bf0}
+.dlc{color:var(--accent)}[data-pf]{cursor:pointer}
+.pfh{display:flex;gap:12px;align-items:center;padding:14px;border-radius:16px;background:var(--chip)}.pfh.col{color:#fff}.pfh.col .pfb{color:#fff;opacity:.92}
+.pfa{width:64px;height:64px;border-radius:50%;overflow:hidden;background:var(--card);display:grid;place-items:center;font-size:30px;flex:none;color:var(--text)}.pfa img{width:100%;height:100%;object-fit:cover}
+.pfn{font-weight:700;font-size:18px;overflow-wrap:anywhere}.pfb{font-size:13px;margin-top:4px;color:var(--muted);overflow-wrap:anywhere}
 #ckb[hidden]{display:none}#ckb p{margin:0;max-width:60ch}#ckb a{color:var(--accent)}#ckb button{padding:9px 18px}
 </style>
 </head>
@@ -101,11 +106,12 @@ details.add summary{cursor:pointer;font-weight:600;list-style:none}details.add s
  <h3 data-i="prof"></h3>
  <div class="pf"><div class="big" id="big">👤</div><div><input id="nick" maxlength="24" data-ph="nick"><label><input id="photo" type="file" accept="image/*" hidden><span class="mini ghost" style="display:inline-block;padding:10px 12px;cursor:pointer" data-i="photo"></span></label></div></div>
  <button id="savep" style="width:100%;margin-top:12px" data-i="savep"></button><div class="msg" id="pmsg"></div>
+ <button class="ghost" id="myprof" style="width:100%;margin-top:8px" data-i="myprof"></button>
  <h3 data-i="theme"></h3><select id="th"></select>
  <h3 data-i="lang"></h3><select id="lg"></select>
  <h3 data-i="look"></h3><select id="ac"></select><select id="fs" class="fld2"></select>
  <h3 data-i="more"></h3><div class="erow"><button class="ghost" data-x="rules" data-i="rules"></button><button class="ghost" data-x="help" data-i="help"></button></div>
- <div id="ownp"></div>
+ <div id="verp"></div><div id="ownp"></div>
 </div></div>
 <div class="ov" id="ov2"><div class="sheet" id="sh2"></div></div>
 <div class="toast" id="toast"></div>
@@ -118,7 +124,7 @@ import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signO
 
 const $=id=>document.getElementById(id), root=document.documentElement;
 let db=null,auth=null,col=null,me=null,rows=[],favs=[],prof={},ready=false,cat='all';
-let RT={},RB={},cm=[],offC=null,curR=null,drag=false,ownerUid=null;
+let RT={},RB={},cm=[],offC=null,curR=null,drag=false,ownerUid=null,VER={};
 const OWNER_EMAIL='jao281327@gmail.com';
 var L={
 pt:{n:'Português',sub:'Pesquise e baixe arquivos do MediaFire sem procurar pela internet. Qualquer pessoa pode adicionar links.',search:'Pesquisar arquivos…',add:'➕ Adicionar um link',urlph:'Cole o link do MediaFire',titleph:'Nome do arquivo *',auto:'🤖 Categoria automática',send:'Publicar link',c_all:'Todos',c_apk:'APK',c_jogos:'Jogos',c_video:'Vídeos',c_musica:'Música',c_mods:'Mods',c_docs:'Docs',c_outros:'Outros',s_new:'🕒 Mais recentes',s_pop:'🔥 Mais baixados',v_all:'📚 Todos',v_fav:'⭐ Favoritos',v_mine:'👤 Meus links',f1:'arquivo',fn:'arquivos',none:'Nada encontrado aqui.',first:'Ainda não há links. Seja o primeiro a adicionar!',login:'Entre na sua conta para ver e adicionar links.',fav:'☆ Salvar',faved:'⭐ Salvo',copy:'🔗 Copiar',rep:'🚩 Denunciar',del:'🗑 Apagar',dl:'⬇ Baixar',set:'⚙️ Configurações',prof:'Perfil',nick:'Apelido',photo:'📷 Foto de perfil',savep:'Salvar perfil',theme:'Tema',light:'☀️ Claro',dark:'🌙 Escuro',sys:'📱 Automático',lang:'Idioma',hi:'Olá, {n}! Seus links e favoritos ficam salvos na sua conta.',bad:'Cole um link válido do MediaFire.',dup:'Esse link já foi adicionado.',ok:'Link publicado! ✅',err:'Não foi possível agora. Tente de novo.',copied:'Link copiado! 🔗',reps:'Denúncia enviada. Obrigado!',dels:'Link apagado',qrep:'Denunciar este link (quebrado, falso ou impróprio)?',qdel:'Apagar este link?',nologin:'Entre na conta para usar isto.',psaved:'Perfil salvo ✅',by:'por'},
@@ -157,6 +163,11 @@ Object.assign(L.es,{eor:'o',eph:'Correo',epw:'Contraseña',ein:'Entrar',eup:'Cre
 Object.assign(L.fr,{eor:'ou',eph:'E-mail',epw:'Mot de passe',ein:'Se connecter',eup:'Créer un compte',efg:'Mot de passe oublié',ex_mail:'Saisissez un e-mail valide.',ex_weak:'Mot de passe faible : au moins 6 caractères.',ex_used:'Cet e-mail a déjà un compte. Touchez Se connecter.',ex_cred:'E-mail ou mot de passe incorrect.',ex_many:'Trop de tentatives. Patientez un peu.',ex_off:'La connexion par e-mail n’est pas encore activée.',ex_fill:'Renseignez l’e-mail et le mot de passe.',ex_sent:'Nous avons envoyé un e-mail pour réinitialiser le mot de passe.',anon:'Utilisateur'});
 Object.assign(L.de,{eor:'oder',eph:'E-Mail',epw:'Passwort',ein:'Anmelden',eup:'Konto erstellen',efg:'Passwort vergessen',ex_mail:'Gib eine gültige E-Mail ein.',ex_weak:'Schwaches Passwort: mindestens 6 Zeichen.',ex_used:'Diese E-Mail hat schon ein Konto. Tippe auf Anmelden.',ex_cred:'E-Mail oder Passwort falsch.',ex_many:'Zu viele Versuche. Bitte kurz warten.',ex_off:'Die Anmeldung per E-Mail ist noch nicht aktiviert.',ex_fill:'E-Mail und Passwort eingeben.',ex_sent:'Wir haben eine E-Mail zum Zurücksetzen gesendet.',anon:'Nutzer'});
 Object.keys(L).forEach(l=>{['owner','osq','dlogin','eor','eph','epw','ein','eup','efg','ex_mail','ex_weak','ex_used','ex_cred','ex_many','ex_off','ex_fill','ex_sent','anon'].forEach(k=>{if(!L[l][k])L[l][k]=L.en[k]})});
+const VX={
+pt:{dlh:'Quem baixou e quando',dlt:'Downloads deste link',dlnone:'Ninguém baixou ainda.',dlnote:'Só você (dono do link) e o dono do site veem esta lista.',dlback:'← Voltar',pfT:'Perfil',myprof:'👤 Ver meu perfil',pflinks:'Links postados',pftot:'no total',pfnone:'Nenhum link postado.',ver:'Verificado',verdo:'✔ Verificar esta pessoa',verun:'Remover verificação',verneed:'Ainda não dá: ela precisa de pelo menos 1 link com 1.000 downloads (o maior tem {n}).',verok:'Pessoa verificada ✔',verrm:'Verificação removida',verh:'Personalização de verificado',verbio:'Sobre você (bio)',versave:'Salvar personalização',verprog:'Maior link dela: {n} downloads (precisa de 1.000)',dls:'downloads',lks:'links',dlerr:'Não foi possível carregar a lista.'},
+en:{dlh:'Who downloaded and when',dlt:'Downloads of this link',dlnone:'No one has downloaded yet.',dlnote:'Only you (link owner) and the site owner can see this list.',dlback:'← Back',pfT:'Profile',myprof:'👤 View my profile',pflinks:'Posted links',pftot:'in total',pfnone:'No links posted.',ver:'Verified',verdo:'✔ Verify this person',verun:'Remove verification',verneed:'Not yet: they need at least 1 link with 1,000 downloads (their best has {n}).',verok:'Person verified ✔',verrm:'Verification removed',verh:'Verified customization',verbio:'About you (bio)',versave:'Save customization',verprog:'Their top link: {n} downloads (needs 1,000)',dls:'downloads',lks:'links',dlerr:'Could not load the list.'},
+es:{dlh:'Quién descargó y cuándo',dlt:'Descargas de este enlace',dlnone:'Nadie ha descargado aún.',dlnote:'Solo tú (dueño del enlace) y el dueño del sitio ven esta lista.',dlback:'← Volver',pfT:'Perfil',myprof:'👤 Ver mi perfil',pflinks:'Enlaces publicados',pftot:'en total',pfnone:'Ningún enlace publicado.',ver:'Verificado',verdo:'✔ Verificar a esta persona',verun:'Quitar verificación',verneed:'Aún no: necesita al menos 1 enlace con 1.000 descargas (el mayor tiene {n}).',verok:'Persona verificada ✔',verrm:'Verificación quitada',verh:'Personalización de verificado',verbio:'Sobre ti (bio)',versave:'Guardar personalización',verprog:'Su mejor enlace: {n} descargas (necesita 1.000)',dls:'descargas',lks:'enlaces',dlerr:'No se pudo cargar la lista.'}};
+Object.keys(L).forEach(l=>{Object.assign(L[l],VX.en);if(VX[l])Object.assign(L[l],VX[l])});
 const BX={"pt": {"rules": "📜 Regras", "help": "📖 Tutorial", "look": "Aparência", "more": "Ajuda", "ac_gold": "🟡 Dourado", "ac_blue": "🔵 Azul", "ac_green": "🟢 Verde", "ac_red": "🔴 Vermelho", "ac_pink": "🌸 Rosa", "ac_orange": "🟠 Laranja", "fs1": "Texto normal", "fs2": "Texto grande", "fs3": "Texto muito grande", "rulesT": "Regras do Orvelith", "accept": "Li e aceito as regras", "ru1": "Proibido postar vírus, malware ou links que enganem (golpe/phishing).", "ru2": "Proibido conteúdo +18, ilegal ou que incentive violência.", "ru3": "Não poste link repetido, quebrado ou com título enganoso.", "ru4": "Só links do MediaFire são aceitos.", "ru5": "Respeito nos comentários: sem ofensa, spam ou assédio.", "ru6": "Se o dono dos direitos de um arquivo pedir a remoção, o link será apagado.", "ru7": "Quem quebrar as regras pode ter posts removidos ou ser banido (por um tempo ou para sempre). O motivo aparece na conta de quem foi banido.", "hdl": "Como baixar um arquivo", "gd1": "Entre na sua conta (é preciso estar logado para baixar).", "gd2": "Toque no arquivo que você quer na lista.", "gd3": "Toque em ⬇ Baixar. A página do MediaFire vai abrir.", "gd4": "No MediaFire, toque no botão de download (geralmente verde) e espere terminar. Se aparecer anúncio, feche e continue.", "gd5": "Se for APK, o Android pode pedir para permitir instalar de fontes desconhecidas. Só instale o que você confia.", "hcr": "Como criar um link no MediaFire", "gc1": "Crie uma conta grátis em mediafire.com (ou no app MediaFire).", "gc2": "Toque em Upload ou no botão + e escolha o arquivo do seu celular.", "gc3": "Espere o envio terminar. O arquivo aparece em Meus arquivos (My Files).", "gc4": "Toque nos três pontinhos ⋮ do arquivo, escolha Compartilhar (Share) ou Obter link e depois Copiar link. Os nomes podem variar um pouco.", "gc5": "Volte ao Orvelith, toque em Adicionar um link e cole o link. Ele precisa ser de mediafire.com.", "gc6": "Dê um nome claro ao arquivo e escolha a categoria. Não envie vírus nem conteúdo proibido (veja as regras).", "ban": "Banir", "banu": "Banir usuário", "d1": "1 dia", "d3": "3 dias", "w1": "1 semana", "m1": "1 mês", "perm": "Permanente", "cust": "Personalizado…", "hours": "horas", "days": "dias", "reasonph": "Motivo do ban (o usuário vai ver)", "needr": "Escreva o motivo do ban.", "doban": "Aplicar ban", "bnok": "Usuário banido ✅", "bans": "Usuários banidos", "nobans": "Nenhum ban ativo.", "unban": "Desbanir", "bantxt": "Você está banido", "until": "até", "permt": "permanentemente", "left": "falta", "why": "Motivo"}, "en": {"rules": "📜 Rules", "help": "📖 Tutorial", "look": "Appearance", "more": "Help", "ac_gold": "🟡 Gold", "ac_blue": "🔵 Blue", "ac_green": "🟢 Green", "ac_red": "🔴 Red", "ac_pink": "🌸 Pink", "ac_orange": "🟠 Orange", "fs1": "Normal text", "fs2": "Large text", "fs3": "Extra large text", "rulesT": "Orvelith rules", "accept": "I read and accept the rules", "ru1": "No viruses, malware or deceptive links (scams/phishing).", "ru2": "No adult (+18), illegal or violence-inciting content.", "ru3": "Do not post duplicate, broken or misleadingly titled links.", "ru4": "Only MediaFire links are accepted.", "ru5": "Be respectful in comments: no insults, spam or harassment.", "ru6": "If a rights holder asks for a file to be removed, the link will be deleted.", "ru7": "Breaking the rules can lead to removed posts or a ban (temporary or permanent). The reason is shown to the banned user.", "hdl": "How to download a file", "gd1": "Sign in (you must be signed in to download).", "gd2": "Tap the file you want in the list.", "gd3": "Tap ⬇ Download. The MediaFire page will open.", "gd4": "On MediaFire, tap the download button (usually green) and wait. If an ad appears, close it and continue.", "gd5": "For APK files, Android may ask you to allow unknown sources. Only install what you trust.", "hcr": "How to create a MediaFire link", "gc1": "Create a free account at mediafire.com (or in the MediaFire app).", "gc2": "Tap Upload or the + button and choose the file from your phone.", "gc3": "Wait for the upload to finish. The file shows up in My Files.", "gc4": "Tap the three dots ⋮ on the file, choose Share or Get link, then Copy link. Names may vary slightly.", "gc5": "Go back to Orvelith, tap Add a link and paste it. It must be from mediafire.com.", "gc6": "Give the file a clear name and pick a category. Do not upload viruses or forbidden content (see the rules).", "ban": "Ban", "banu": "Ban user", "d1": "1 day", "d3": "3 days", "w1": "1 week", "m1": "1 month", "perm": "Permanent", "cust": "Custom…", "hours": "hours", "days": "days", "reasonph": "Ban reason (the user will see it)", "needr": "Write the ban reason.", "doban": "Apply ban", "bnok": "User banned ✅", "bans": "Banned users", "nobans": "No active bans.", "unban": "Unban", "bantxt": "You are banned", "until": "until", "permt": "permanently", "left": "left", "why": "Reason"}};
 Object.keys(L).forEach(l=>{const b=l==="pt"?BX.pt:Object.assign({},BX.en,l==="en"?{}:{});Object.keys(b).forEach(k=>{if(!L[l][k])L[l][k]=b[k]})});
 let lang='pt';try{const sl=localStorage.getItem('au-lang');if(sl&&L[sl])lang=sl;else{const nl=(navigator.language||'pt').slice(0,2);if(L[nl])lang=nl}}catch(e){}
@@ -185,7 +196,9 @@ const calcPC=()=>{try{return matchMedia('(hover:hover) and (pointer:fine)').matc
 let isPC=calcPC(),CK=isPC?CK0.concat(PCK):CK0.slice();root.classList.toggle('pc',isPC);
 const uid=()=>me?me.uid:null;
 const isOwner=()=>!!(me&&me.emailVerified&&(me.email||'').toLowerCase()===OWNER_EMAIL);
-const tag=u=>(u&&((ownerUid&&u===ownerUid)||(me&&u===me.uid&&isOwner())))?'<span class="otag">👑 '+esc(T('owner'))+'</span>':'';
+const vcol=u=>{const v=u&&VER[u];return v?(ACC[v.color]||ACC.blue)[0]:null};
+const fmtD=n=>{if(n<1000)return String(n);return (n/1000).toFixed(n>=10000?0:1).replace(/\.0$/,'').replace('.',',')+'k'};
+const tag=u=>{let h=(u&&((ownerUid&&u===ownerUid)||(me&&u===me.uid&&isOwner())))?'<span class="otag">👑 '+esc(T('owner'))+'</span>':'';const c=vcol(u);if(c)h+='<span class="vtag" title="'+esc(T('ver'))+'" style="background:'+c+'">✓</span>';return h};
 /* tema */
 let pref='sys';try{const v=localStorage.getItem('au-theme');if(v==='dark'||v==='light')pref=v}catch(e){}
 const applyTheme=()=>{if(pref==='sys')root.removeAttribute('data-theme');else root.setAttribute('data-theme',pref)};applyTheme();
@@ -218,7 +231,7 @@ function applyLang(){
  keepSel('view',opts([['all',T('v_all')],['fav',T('v_fav')],['mine',T('v_mine')]]));
  keepSel('th',opts([['sys',T('sys')],['light',T('light')],['dark',T('dark')]]));$('th').value=pref;keepSel('ac',opts(Object.keys(ACC).map(k=>[k,T('ac_'+k)])));$('ac').value=accK;keepSel('fs',opts([['1',T('fs1')],['1.12',T('fs2')],['1.25',T('fs3')]]));$('fs').value=fsK;
  $('lg').innerHTML=Object.keys(L).sort((a,b)=>L[a].n.localeCompare(L[b].n)).map(k=>'<option value="'+k+'">'+L[k].n+'</option>').join('');$('lg').value=lang;
- drawOS();authUI();greet();drawBan();drawOwn();render()}
+ drawOS();authUI();greet();drawBan();drawOwn();drawVer();render()}
 const dispName=()=>prof.nick||(me&&me.displayName?me.displayName.split(' ')[0]:'');
 function greet(){const h=$('hello'),n=dispName();if(me&&n){h.hidden=false;h.textContent='👋 '+T('hi').replace('{n}',n)}else h.hidden=true}
 function avatar(){const src=prof.photo||(me&&me.photoURL)||'';const h=src?'<img alt="" referrerpolicy="no-referrer" src="'+esc(src)+'">':'👤';$('acc').innerHTML=h;$('big').innerHTML=h}
@@ -265,7 +278,7 @@ function render(){
  if(!list.length){box.innerHTML='<div class="empty"><b>'+(rows.length?'🔍':'🌱')+'</b>'+(rows.length?T('none'):T('first'))+'</div>';return}
  box.innerHTML=list.map(r=>{
   const c=catOf(r),d=r.createdAt?new Date(r.createdAt).toLocaleDateString(lang):'';
-  return '<div class="card item" data-id="'+r.id+'" role="button" tabindex="0"><div class="ico'+(r.img?' has':'')+'">'+(r.img?'<img class="ci" alt="" src="'+esc(r.img)+'">':ICON[c])+'</div><div class="info"><div class="t">'+esc(r.title)+'</div><div class="m">'+catLbl(r,c)+' · ⬇ '+(r.downloads||0)+(d?' · '+d:'')+'</div>'+starsLine(r.id)+pubLine(r)+'</div><span class="go">›</span></div>'}).join('')}
+  return '<div class="card item" data-id="'+r.id+'"'+(vcol(r.uid)?' style="border-color:'+vcol(r.uid)+'"':'')+' role="button" tabindex="0"><div class="ico'+(r.img?' has':'')+'">'+(r.img?'<img class="ci" alt="" src="'+esc(r.img)+'">':ICON[c])+'</div><div class="info"><div class="t">'+esc(r.title)+'</div><div class="m">'+catLbl(r,c)+' · <b class="dlc">⬇ '+fmtD(r.downloads||0)+'</b>'+(d?' · '+d:'')+'</div>'+starsLine(r.id)+pubLine(r)+'</div><span class="go">›</span></div>'}).join('')}
 $('chips').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;cat=b.dataset.c;document.querySelectorAll('#chips .chip').forEach(c=>c.classList.toggle('on',c===b));drawOS();render()};
 $('osbar').onclick=e=>{const g=e.target.closest('[data-og]'),v=e.target.closest('[data-ov]');if(g){osg=g.dataset.og;osv=''}else if(v){osv=v.dataset.ov}else return;drawOS();render()};
 $('cat').onchange=()=>{$('osSel').hidden=$('cat').value!=='pcsys'};
@@ -315,11 +328,11 @@ function drawRate(){
  }
  $('rs-l').innerHTML=cm.length?cm.map(c=>{
   const n=RB[c.linkId+'_'+c.uid],d=c.createdAt?new Date(c.createdAt).toLocaleDateString(lang):'',ph=/^(https:|data:image\/)/.test(c.photo||'')?'<img class="pa" alt="" referrerpolicy="no-referrer" src="'+esc(c.photo)+'">':'';
-  return '<div class="cm"><div class="ch">'+ph+'<b>'+esc(c.nome||'')+'</b>'+tag(c.uid)+(n?starsEl(n,'sm'):'')+'<span class="mt">'+d+'</span></div><p>'+esc(c.texto||'')+'</p>'+((me&&(c.uid===me.uid||isOwner()))?'<button class="mini" data-cd="'+esc(c.id)+'">'+T('del')+'</button>':'')+((isOwner()&&c.uid&&c.uid!==me.uid)?'<button class="mini" data-cb="'+esc(c.uid)+'" data-cn="'+esc(c.nome||'')+'">🔨 '+T('ban')+'</button>':'')+'</div>'}).join(''):'<div class="mt" style="padding:10px 0">'+T('nocomm')+'</div>';
+  return '<div class="cm"><div class="ch">'+ph+'<b'+(c.uid?' data-pf="'+esc(c.uid)+'"':'')+'>'+esc(c.nome||'')+'</b>'+tag(c.uid)+(n?starsEl(n,'sm'):'')+'<span class="mt">'+d+'</span></div><p>'+esc(c.texto||'')+'</p>'+((me&&(c.uid===me.uid||isOwner()))?'<button class="mini" data-cd="'+esc(c.id)+'">'+T('del')+'</button>':'')+((isOwner()&&c.uid&&c.uid!==me.uid)?'<button class="mini" data-cb="'+esc(c.uid)+'" data-cn="'+esc(c.nome||'')+'">🔨 '+T('ban')+'</button>':'')+'</div>'}).join(''):'<div class="mt" style="padding:10px 0">'+T('nocomm')+'</div>';
  $('rs-l').querySelectorAll('[data-cd]').forEach(b=>b.onclick=()=>deleteDoc(doc(db,'comments',b.dataset.cd)).catch(()=>toast(T('err'))));
  $('rs-l').querySelectorAll('[data-cb]').forEach(b=>b.onclick=()=>openBan(b.dataset.cb,b.dataset.cn));
 }
-const pubLine=r=>(r.nick||r.photo||tag(r.uid))?'<div class="pub">'+(r.photo?'<img class="pa" alt="" referrerpolicy="no-referrer" src="'+esc(r.photo)+'">':'')+esc(r.nick||'')+tag(r.uid)+'</div>':'';
+const pubLine=r=>(r.nick||r.photo||tag(r.uid))?'<div class="pub"'+(r.uid?' data-pf="'+esc(r.uid)+'"':'')+'>'+(r.photo?'<img class="pa" alt="" referrerpolicy="no-referrer" src="'+esc(r.photo)+'">':'')+esc(r.nick||'')+tag(r.uid)+'</div>':'';
 /* aparência */
 const ACC={gold:['#c9921a','#e8b94a'],blue:['#2f6bff','#8a4dff'],green:['#12a150','#0fbf9b'],red:['#e5484d','#ff8a3d'],pink:['#e0408f','#9b5cff'],orange:['#f08a00','#ff5a36']};
 let accK='gold',fsK='1';try{accK=localStorage.getItem('au-acc')||'gold';fsK=localStorage.getItem('au-fs')||'1'}catch(e){}
@@ -370,10 +383,11 @@ async function act(a,r){
  if(a==='ban'){openBan(r.uid,r.nick);return}
  if((a==='copy'||a==='dl'||a==='rep')&&!guard())return;
  try{
-  if(a==='dl'){await updateDoc(doc(db,'links',r.id),{downloads:increment(1)})}
+  if(a==='dl'){await updateDoc(doc(db,'links',r.id),{downloads:increment(1)});addDoc(collection(db,'dlog'),{linkId:r.id,linkUid:r.uid||null,uid:me.uid,nome:dispName()||T('anon'),createdAt:Date.now()}).catch(()=>{})}
   else if(a==='copy'){try{await navigator.clipboard.writeText(r.url)}catch(x){const t=document.createElement('textarea');t.value=r.url;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}toast(T('copied'))}
   else if(a==='rep'){openReport(r)}
   else if(a==='edit'){openEdit(r)}
+  else if(a==='dlog'){openDlog(r)}
   else if(a==='del'){if(!confirm(T('qdel')))return;await deleteDoc(doc(db,'links',r.id));shClose();toast(T('dels'))}
   else if(a==='fav'){if(!me){toast(T('nologin'));return}
    favs=favs.includes(r.id)?favs.filter(x=>x!==r.id):favs.concat(r.id);render();
@@ -385,9 +399,9 @@ function openPost(r){
  if(!db)return;
  const c=catOf(r),d=r.createdAt?new Date(r.createdAt).toLocaleDateString(lang):'',mine=uid()&&r.uid===uid(),f=favs.includes(r.id);
  sh('<h2><span style="overflow-wrap:anywhere">'+esc(r.title)+'</span><button class="sq" id="rx" style="width:38px;height:38px;font-size:16px;flex:none">✕</button></h2>'
- +'<div class="pdet"><div class="ico'+(r.img?' has':'')+'">'+(r.img?'<img class="ci" alt="" src="'+esc(r.img)+'">':ICON[c])+'</div><div class="info"><div class="m" style="margin:0">'+catLbl(r,c)+' · ⬇ '+(r.downloads||0)+(d?' · '+d:'')+'</div>'+pubLine(r)+'</div></div>'
+ +'<div class="pdet"><div class="ico'+(r.img?' has':'')+'">'+(r.img?'<img class="ci" alt="" src="'+esc(r.img)+'">':ICON[c])+'</div><div class="info"><div class="m" style="margin:0">'+catLbl(r,c)+' · <b class="dlc">⬇ '+fmtD(r.downloads||0)+'</b>'+(d?' · '+d:'')+'</div>'+pubLine(r)+'</div></div>'
  +'<a class="dl bigdl" data-a="dl" href="'+(okAct()?esc(r.url):'#')+'" target="_blank" rel="noopener noreferrer">'+(me?T('dl'):T('dlogin'))+'</a>'
- +'<div class="acts" style="margin-top:10px"><button class="mini" id="pf" data-a="fav">'+(f?T('faved'):T('fav'))+'</button><button class="mini" data-a="copy">'+T('copy')+'</button><button class="mini" data-a="rep">'+T('rep')+'</button>'+(mine?'<button class="mini" data-a="edit">'+T('edit')+'</button>':'')+((mine||isOwner())?'<button class="mini" data-a="del">'+T('del')+'</button>':'')+((isOwner()&&r.uid&&r.uid!==me.uid)?'<button class="mini" data-a="ban">🔨 '+T('ban')+'</button>':'')+'</div>'
+ +'<div class="acts" style="margin-top:10px"><button class="mini" id="pf" data-a="fav">'+(f?T('faved'):T('fav'))+'</button><button class="mini" data-a="copy">'+T('copy')+'</button><button class="mini" data-a="rep">'+T('rep')+'</button>'+(mine?'<button class="mini" data-a="edit">'+T('edit')+'</button>':'')+((mine||isOwner())?'<button class="mini" data-a="dlog">🕒 '+T('dlh')+'</button>':'')+((mine||isOwner())?'<button class="mini" data-a="del">'+T('del')+'</button>':'')+((isOwner()&&r.uid&&r.uid!==me.uid)?'<button class="mini" data-a="ban">🔨 '+T('ban')+'</button>':'')+'</div>'
  +'<div id="rs-sum"></div><div id="rs-my"></div><h3>'+T('comm')+'</h3><textarea id="rs-t" maxlength="500" placeholder="'+esc(T('writec'))+'"></textarea><button id="rs-s" class="opt" style="margin-top:8px;text-align:center">'+T('sendc')+'</button><div id="rs-l"></div>');
  curR=r;cm=[];drag=false;
  $('rx').onclick=shClose;
@@ -404,7 +418,7 @@ function openPost(r){
 $('sh2').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||!curR)return;
  if(b.dataset.a==='dl'){if(me&&!okAct()){e.preventDefault();guard();return}if(!me){e.preventDefault();shClose();toast(T('nologin'));$('ov').classList.add('on');return}b.href=curR.url;b.textContent=T('dl')}
  act(b.dataset.a,curR)});
-$('list').addEventListener('click',e=>{const it=e.target.closest('.item');if(!it)return;const r=rows.find(x=>x.id===it.dataset.id);if(r)openPost(r)});
+$('list').addEventListener('click',e=>{const pp=e.target.closest('[data-pf]');if(pp){e.stopPropagation();openProfile(pp.dataset.pf);return}const it=e.target.closest('.item');if(!it)return;const r=rows.find(x=>x.id===it.dataset.id);if(r)openPost(r)});
 $('list').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const it=e.target.closest('.item');if(!it)return;const r=rows.find(x=>x.id===it.dataset.id);if(r)openPost(r)});
 $('q').oninput=render;$('sort').onchange=render;$('view').onchange=render;
 $('send').onclick=async()=>{
@@ -423,8 +437,51 @@ $('send').onclick=async()=>{
   $('url').value='';$('title').value='';limgData=null;$('limg').value='';$('lprev').hidden=true;say(T('ok'));$('addBox').open=false}
  catch(e){say(T('err'),true)}
  $('send').disabled=false};
+
+/* ===== download log, perfil público e verificados ===== */
+function openDlog(r){
+ if(!me||!(isOwner()||r.uid===me.uid))return;
+ sh(hd('🕒 '+esc(T('dlt')))+'<div class="t">'+esc(r.title)+'</div><div class="mt" style="margin:4px 0 10px">'+esc(T('dlnote'))+'</div><button class="mini ghost" id="dlb">'+esc(T('dlback'))+'</button><div id="dll" style="margin-top:8px"><div class="mt">⏳</div></div>');
+ $('rx').onclick=shClose;$('dlb').onclick=()=>openPost(r);
+ const C=collection(db,'dlog'),qy=isOwner()?query(C,where('linkId','==',r.id),limit(300)):query(C,where('linkId','==',r.id),where('linkUid','==',me.uid),limit(300));
+ offC=onSnapshot(qy,s=>{
+  const a=s.docs.map(d=>d.data()).sort((x,y)=>(y.createdAt||0)-(x.createdAt||0)),b=$('dll');if(!b)return;
+  b.innerHTML='<div class="mt" style="margin-bottom:6px"><b>'+a.length+'</b> '+esc(T('dls'))+'</div>'+(a.length?a.map(x=>'<div class="bn"><div><b'+(x.uid?' data-pf="'+esc(x.uid)+'"':'')+'>'+esc(x.nome||T('anon'))+'</b><small>🕒 '+esc(new Date(x.createdAt||0).toLocaleString(lang))+'</small></div></div>').join(''):'<div class="mt">'+esc(T('dlnone'))+'</div>')},
+  ()=>{const b=$('dll');if(b)b.innerHTML='<div class="mt">'+esc(T('dlerr'))+'</div>'})}
+function openProfile(u){
+ if(!u||!db)return;
+ const all=rows.filter(r=>r.uid===u),mine=all.filter(r=>(r.reports||0)<3&&!blocked(r.title,r.url)&&(isPC||!PCK.includes(catOf(r)))).sort((a,b)=>(b.downloads||0)-(a.downloads||0)),
+  lat=all.slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0))[0]||{},self=!!(me&&u===me.uid),v=VER[u],c0=v?(ACC[v.color]||ACC.blue):null,
+  nm=(self?dispName():'')||lat.nick||T('anon'),ph=(self?(prof.photo||(me&&me.photoURL)||''):'')||lat.photo||'',
+  tot=mine.reduce((s,r)=>s+(r.downloads||0),0),best=all.reduce((m,r)=>Math.max(m,r.downloads||0),0);
+ let h=hd('👤 '+esc(T('pfT')));
+ h+='<div class="pfh'+(c0?' col':'')+'"'+(c0?' style="background:linear-gradient(135deg,'+c0[0]+','+c0[1]+')"':'')+'><div class="pfa">'+(/^(https:|data:image\/)/.test(ph)?'<img alt="" referrerpolicy="no-referrer" src="'+esc(ph)+'">':'👤')+'</div><div><div class="pfn">'+esc(nm)+tag(u)+'</div>'+(v&&v.bio?'<div class="pfb">'+esc(v.bio)+'</div>':'')+'</div></div>';
+ h+='<div class="rt" style="margin:10px 0"><b>'+mine.length+'</b> '+esc(T('lks'))+' · <b>'+fmtD(tot)+'</b> '+esc(T('dls'))+' '+esc(T('pftot'))+'</div>';
+ if(isOwner()&&!self&&u!==ownerUid)h+='<div class="mt" style="margin-bottom:4px">'+esc(T('verprog').replace('{n}',best))+'</div><button class="mini opt" data-ver="'+esc(u)+'">'+esc(v?T('verun'):T('verdo'))+'</button>';
+ h+='<h3>'+esc(T('pflinks'))+'</h3>'+(mine.length?mine.map(r=>{const c=catOf(r);return '<div class="card item" data-id="'+r.id+'"><div class="ico'+(r.img?' has':'')+'">'+(r.img?'<img class="ci" alt="" src="'+esc(r.img)+'">':ICON[c])+'</div><div class="info"><div class="t">'+esc(r.title)+'</div><div class="m">'+catLbl(r,c)+' · <b class="dlc">⬇ '+fmtD(r.downloads||0)+'</b></div>'+starsLine(r.id)+'</div><span class="go">›</span></div>'}).join(''):'<div class="mt">'+esc(T('pfnone'))+'</div>');
+ sh(h);$('rx').onclick=shClose}
+async function toggleVer(u){
+ if(!isOwner()||!u||u===me.uid)return;
+ try{
+  if(VER[u]){await deleteDoc(doc(db,'verified',u));shClose();toast(T('verrm'));return}
+  const best=rows.filter(r=>r.uid===u).reduce((m,r)=>Math.max(m,r.downloads||0),0);
+  if(best<1000){toast(T('verneed').replace('{n}',best));return}
+  await setDoc(doc(db,'verified',u),{at:Date.now(),by:me.uid,color:'blue',bio:''});shClose();toast(T('verok'))
+ }catch(e){toast(T('err'))}}
+function drawVer(){
+ const b=$('verp');if(!b)return;const v=me&&VER[me.uid];
+ if(!v){b.innerHTML='';return}
+ if(document.activeElement&&document.activeElement.id==='vb')return;
+ b.innerHTML='<h3>✨ '+esc(T('verh'))+'</h3><select id="vc">'+Object.keys(ACC).map(k=>'<option value="'+k+'">'+esc(T('ac_'+k))+'</option>').join('')+'</select><textarea id="vb" maxlength="120" class="fld2" style="width:100%;min-height:70px;margin-top:8px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);font:inherit" placeholder="'+esc(T('verbio'))+'">'+esc(v.bio||'')+'</textarea><button id="vs" style="width:100%;margin-top:8px">'+esc(T('versave'))+'</button><div class="msg" id="vm"></div>';
+ $('vc').value=v.color||'blue';
+ $('vs').onclick=async()=>{try{await updateDoc(doc(db,'verified',me.uid),{color:$('vc').value,bio:$('vb').value.trim().slice(0,120)});$('vm').textContent=T('psaved')}catch(e){$('vm').textContent=T('err')}}}
+$('sh2').addEventListener('click',e=>{
+ const p=e.target.closest('[data-pf]');if(p){openProfile(p.dataset.pf);return}
+ const v=e.target.closest('[data-ver]');if(v){toggleVer(v.dataset.ver);return}
+ const it=e.target.closest('.item');if(it&&!curR){const r=rows.find(x=>x.id===it.dataset.id);if(r)openPost(r)}});
+$('myprof').onclick=()=>{if(!me){toast(T('nologin'));return}$('ov').classList.remove('on');openProfile(me.uid)};
 /* configurações */
-$('acc').onclick=()=>{$('nick').value=prof.nick||'';$('pmsg').textContent='';authUI();$('ov').classList.add('on')};
+$('acc').onclick=()=>{$('nick').value=prof.nick||'';$('pmsg').textContent='';authUI();drawVer();$('ov').classList.add('on')};
 $('x').onclick=()=>$('ov').classList.remove('on');
 $('ov').onclick=e=>{if(e.target===$('ov'))$('ov').classList.remove('on')};
 $('th').onchange=()=>{pref=$('th').value;try{localStorage.setItem('au-theme',pref)}catch(e){}applyTheme()};
@@ -450,13 +507,14 @@ if(firebaseConfig.apiKey&&firebaseConfig.apiKey!=='COLE_AQUI'){
  onSnapshot(query(col,orderBy('createdAt','desc'),limit(500)),s=>{
   rows=s.docs.map(d=>({...d.data(),id:d.id})).filter(r=>r.url&&validMF(r.url));ready=true;render()},()=>{ready=true;render()});
  onSnapshot(collection(db,'ratings'),s=>{RT={};RB={};s.docs.forEach(d=>{const x=d.data();if(!x.linkId||typeof x.nota!=='number')return;RB[d.id]=x.nota;const a=RT[x.linkId]=RT[x.linkId]||{s:0,n:0};a.s+=x.nota;a.n++});render();if(curR)drawRate()},()=>{});
+ onSnapshot(collection(db,'verified'),s=>{VER={};s.docs.forEach(d=>{VER[d.id]=d.data()});authUI();render();drawVer();if(curR)drawRate()},()=>{});
  onSnapshot(doc(db,'meta','owner'),s=>{ownerUid=s.exists()?s.data().uid:null;authUI();render();if(curR)drawRate()},()=>{});
   onAuthStateChanged(auth,async u=>{
   me=u;favs=[];prof={};myBan=null;BANS=[];if(offB){offB();offB=null}if(offBs){offBs();offBs=null}drawBan();
    if(u&&isOwner()){setDoc(doc(db,'meta','owner'),{uid:u.uid}).catch(()=>{})}
   if(u){try{const d=await getDoc(doc(db,'users',u.uid));const x=d.exists()?d.data():{};favs=x.favs||[];prof={nick:x.nick||'',photo:x.photo||null,rules:x.rules||0}}catch(e){}}
   if(u){offB=onSnapshot(doc(db,'bans',u.uid),s=>{myBan=s.exists()?s.data():null;drawBan()},()=>{});if(isOwner())offBs=onSnapshot(collection(db,'bans'),s=>{BANS=s.docs.map(d=>({...d.data(),id:d.id}));drawOwn()},()=>{})}
-  avatar();authUI();greet();drawOwn();render();if(curR)drawRate()});
+  avatar();authUI();greet();drawOwn();drawVer();render();if(curR)drawRate()});
 }
 avatar();render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
